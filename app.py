@@ -219,6 +219,10 @@ TLX = {"Mental": "Mental demand (very low to very high)",
 
 # ---------- Session flow ----------
 if "participant" not in st.query_params:
+    st.title("Workplace Message Study")
+    pid = st.selectbox("Your participant ID (given by the researcher)",
+                       [f"P{i:02d}" for i in range(1, 31)])
+if "participant" not in st.query_params:
     pid = st.selectbox("Your participant ID (given by the researcher)",
                        [f"P{i:02d}" for i in range(1, 31)])
     if st.button("Begin session", type="primary"):
