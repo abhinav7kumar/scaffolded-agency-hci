@@ -1,0 +1,9 @@
+**Study:** Comparing two AI writing tools for workplace messages
+
+**Researcher:** Abhinav Kumar, Department of Computer Science and Engineering, akumar_me26@thapar.edu
+
+You will write 4 short messages and answer 2 short surveys (about 25 minutes).
+
+We record your messages, actions, timing and answers under an ID, not your name. They are stored in Google Sheets. The app runs on Streamlit, and your text is sent to Google's Gemini service, which may use it to improve its products and may have people review it. Do not enter personal or company information.
+
+Taking part is voluntary. You may stop at any time without penalty. You can ask for your data to be removed until 17 January 2027. Data will be deleted after 31 December 2027. Anonymised results may be published.

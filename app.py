@@ -162,19 +162,27 @@ def submit():
     save(LOG, row)
     S.done = True
 
-def save(path, row):
-    new = not os.path.exists(path)
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=row.keys())
-        if new:
-            w.writeheader()
-        w.writerow(row)
+# ---------- Google Sheets storage ----------
+@st.cache_resource
+def book():
+    import gspread
+    client = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+    return client.open_by_key(st.secrets["SHEET_ID"])
 
+def tab(path):
+    return book().worksheet("survey" if "survey" in path else "logs")
+
+def save(path, row):
+    ws = tab(path)
+    if not ws.row_values(1):
+        ws.append_row(list(row.keys()), value_input_option="RAW")
+    ws.append_row([v if isinstance(v, (int, float)) else str(v)[:49000] for v in row.values()],
+                  value_input_option="RAW", table_range="A1")  # append only, never rewrites
+    read.clear()
+
+@st.cache_data(ttl=600, show_spinner=False)
 def read(path):
-    if not os.path.exists(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    return tab(path).get_all_records()
 
 def plan(pid):
     """Counterbalancing: 4 groups cross interface order with task set."""
@@ -196,7 +204,7 @@ def next_step(pid):
 
 def start(pid, condition, task):
     S.clear()
-    S.update(pid=pid, condition=condition, task=task, start=time.time(), draft="", final="",
+    S.update(consent=True, pid=pid, condition=condition, task=task, start=time.time(), draft="", final="",
              first_draft="", coach=None, ai=[], inserted=[], latency=[], clicks=0, slides=0,
              failures=0, level=3, done=False, warn="")
 
@@ -211,14 +219,16 @@ TLX = {"Mental": "Mental demand (very low to very high)",
 
 # ---------- Session flow ----------
 if "participant" not in st.query_params:
-    st.title("Study setup (researcher)")
-    if not api_key():
-        st.error("Add GEMINI_API_KEY to .streamlit/secrets.toml, then restart.")
-        st.stop()
-    pid = st.selectbox("Participant ID", [f"P{i:02d}" for i in range(1, 31)])
-    if st.button("Begin session", type="primary"):
-        st.query_params["participant"] = pid
-        st.rerun()
+    st.info("Please open the personal link that the researcher sent you.")
+    st.stop()
+if not S.get("consent"):
+    st.header("Consent")
+    with open("consent.txt", encoding="utf-8") as f:
+        st.markdown(f.read())
+    if st.checkbox("I am 18 or older, I have read this, and I agree to take part."):
+        if st.button("Continue"):
+            S.consent = True
+            st.rerun()
     st.stop()
 
 pid = st.query_params["participant"]
@@ -226,7 +236,7 @@ step = next_step(pid)
 if MOCK:
     st.warning("Practice mode: no real AI is used.")
 if not step:
-    st.success("Session complete. Thank you! Please call the researcher.")
+    st.success("Session complete. Thank you! You can now close this tab.")
     st.stop()
 kind, condition, task = step
 
@@ -247,6 +257,7 @@ if kind == "survey":
 
 if S.get("done") and S.get("task") == task:
     S.clear()
+    S.consent = True
 if (S.get("pid"), S.get("task")) != (pid, task):
     st.header("Next task")
     st.write("The timer starts when you press the button.")

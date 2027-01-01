@@ -4,3 +4,5 @@ pydantic>=2
 pandas
 scipy
 matplotlib
+
+gspread
