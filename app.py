@@ -219,7 +219,11 @@ TLX = {"Mental": "Mental demand (very low to very high)",
 
 # ---------- Session flow ----------
 if "participant" not in st.query_params:
-    st.info("Please open the personal link that the researcher sent you.")
+    pid = st.selectbox("Your participant ID (given by the researcher)",
+                       [f"P{i:02d}" for i in range(1, 31)])
+    if st.button("Begin session", type="primary"):
+        st.query_params["participant"] = pid
+        st.rerun()
     st.stop()
 if not S.get("consent"):
     st.header("Consent")
