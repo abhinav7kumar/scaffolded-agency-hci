@@ -318,4 +318,5 @@ else:
                     text = getattr(cards, field)
                     st.caption(name)
                     st.text(text)
-                    st.button("+ Insert", key=field, on_click=insert, args=(text,))
+                    st.button("+ Insert", key=field, on_click=insert, args=(text,),
+          disabled=text in S.final)
