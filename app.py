@@ -218,16 +218,23 @@ TLX = {"Mental": "Mental demand (very low to very high)",
        "Frustration": "Frustration (very low to very high)"}
 
 # ---------- Session flow ----------
+
 if "participant" not in st.query_params:
     st.title("Workplace Message Study")
-    pid = st.selectbox("Your participant ID (given by the researcher)",
-                       [f"P{i:02d}" for i in range(1, 31)])
-if "participant" not in st.query_params:
     pid = st.selectbox("Your participant ID (given by the researcher)",
                        [f"P{i:02d}" for i in range(1, 31)])
     if st.button("Begin session", type="primary"):
         st.query_params["participant"] = pid
         st.rerun()
+    st.stop()
+if not S.get("consent"):
+    st.header("Consent")
+    with open("consent.txt", encoding="utf-8") as f:
+        st.markdown(f.read())
+    if st.checkbox("I am 18 or older, I have read this, and I agree to take part."):
+        if st.button("Continue"):
+            S.consent = True
+            st.rerun()
     st.stop()
 if not S.get("consent"):
     st.header("Consent")
